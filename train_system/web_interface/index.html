@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITMS - Indigenous Track Monitoring System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-train"></i>
+                    <h1>ITMS</h1>
+                </div>
+                <div class="header-info">
+                    <h2>Indigenous Track Monitoring System</h2>
+                    <p>Real-time Track Monitoring for Indian Railways</p>
+                </div>
+                <div class="status-indicator">
+                    <div class="pulse-dot"></div>
+                    <span>LIVE</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- System Overview -->
+            <section class="overview-section">
+                <div class="overview-grid">
+                    <div class="overview-card system-status">
+                        <div class="card-header">
+                            <i class="fas fa-server"></i>
+                            <h3>System Status</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="status-item">
+                                <span class="label">Status:</span>
+                                <span class="value" id="system-status">OPERATIONAL</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">Uptime:</span>
+                                <span class="value" id="uptime">00:00:00</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">Measurements:</span>
+                                <span class="value" id="measurement-count">0</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">Chainage:</span>
+                                <span class="value" id="chainage">0.0 m</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">Speed:</span>
+                                <span class="value" id="speed">0.0 km/h</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overview-card compliance-status">
+                        <div class="card-header">
+                            <i class="fas fa-shield-alt"></i>
+                            <h3>Compliance Status</h3>
+                        </div>
+                        <div class="card-content">
+                            <div class="status-item">
+                                <span class="label">Overall:</span>
+                                <span class="value" id="compliance-status">COMPLIANT</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">EN 13848:</span>
+                                <span class="value compliant">✓ COMPLIANT</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">RDSO Spec:</span>
+                                <span class="value compliant">✓ COMPLIANT</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">Sampling:</span>
+                                <span class="value">25.0 cm</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="label">Max Speed:</span>
+                                <span class="value">200 km/h</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Track Geometry -->
+            <section class="geometry-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-ruler-combined"></i> Track Geometry</h2>
+                </div>
+                <div class="geometry-grid">
+                    <div class="geometry-card">
+                        <div class="metric-header">
+                            <i class="fas fa-arrows-alt-h"></i>
+                            <h4>Gauge</h4>
+                        </div>
+                        <div class="metric-value" id="gauge">1676.0</div>
+                        <div class="metric-unit">mm</div>
+                        <div class="metric-trend" id="gauge-trend">
+                            <i class="fas fa-minus"></i>
+                        </div>
+                    </div>
+
+                    <div class="geometry-card">
+                        <div class="metric-header">
+                            <i class="fas fa-arrows-alt-v"></i>
+                            <h4>Alignment</h4>
+                        </div>
+                        <div class="metric-value" id="alignment">0.0</div>
+                        <div class="metric-unit">mm</div>
+                        <div class="metric-trend" id="alignment-trend">
+                            <i class="fas fa-minus"></i>
+                        </div>
+                    </div>
+
+                    <div class="geometry-card">
+                        <div class="metric-header">
+                            <i class="fas fa-balance-scale"></i>
+                            <h4>Cross Level</h4>
+                        </div>
+                        <div class="metric-value" id="cross-level">0.0</div>
+                        <div class="metric-unit">mm</div>
+                        <div class="metric-trend" id="cross-level-trend">
+                            <i class="fas fa-minus"></i>
+                        </div>
+                    </div>
+
+                    <div class="geometry-card">
+                        <div class="metric-header">
+                            <i class="fas fa-wave-square"></i>
+                            <h4>Unevenness</h4>
+                        </div>
+                        <div class="metric-value" id="unevenness">0.0</div>
+                        <div class="metric-unit">mm</div>
+                        <div class="metric-trend" id="unevenness-trend">
+                            <i class="fas fa-minus"></i>
+                        </div>
+                    </div>
+
+                    <div class="geometry-card">
+                        <div class="metric-header">
+                            <i class="fas fa-sync-alt"></i>
+                            <h4>Twist</h4>
+                        </div>
+                        <div class="metric-value" id="twist">0.0</div>
+                        <div class="metric-unit">mm</div>
+                        <div class="metric-trend" id="twist-trend">
+                            <i class="fas fa-minus"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Acceleration -->
+            <section class="acceleration-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-tachometer-alt"></i> Acceleration</h2>
+                </div>
+                <div class="acceleration-grid">
+                    <div class="acceleration-card">
+                        <div class="metric-header">
+                            <i class="fas fa-arrow-up"></i>
+                            <h4>Vertical</h4>
+                        </div>
+                        <div class="metric-value" id="vertical-acc">0.00</div>
+                        <div class="metric-unit">m/s²</div>
+                        <div class="metric-trend" id="vertical-trend">
+                            <i class="fas fa-minus"></i>
+                        </div>
+                    </div>
+
+                    <div class="acceleration-card">
+                        <div class="metric-header">
+                            <i class="fas fa-arrow-right"></i>
+                            <h4>Lateral</h4>
+                        </div>
+                        <div class="metric-value" id="lateral-acc">0.00</div>
+                        <div class="metric-unit">m/s²</div>
+                        <div class="metric-trend" id="lateral-trend">
+                            <i class="fas fa-minus"></i>
+                        </div>
+                    </div>
+
+                    <div class="acceleration-card">
+                        <div class="metric-header">
+                            <i class="fas fa-arrow-left"></i>
+                            <h4>Longitudinal</h4>
+                        </div>
+                        <div class="metric-value" id="longitudinal-acc">0.00</div>
+                        <div class="metric-unit">m/s²</div>
+                        <div class="metric-trend" id="longitudinal-trend">
+                            <i class="fas fa-minus"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alerts and Warnings -->
+            <section class="alerts-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-exclamation-triangle"></i> Alerts & Warnings</h2>
+                </div>
+                <div class="alerts-container">
+                    <div class="alerts-list" id="alerts-list">
+                        <div class="no-alerts">
+                            <i class="fas fa-check-circle"></i>
+                            <p>No active alerts</p>
+                            <span>All systems operating within normal parameters</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Control Panel -->
+            <section class="control-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-cogs"></i> Control Panel</h2>
+                </div>
+                <div class="control-grid">
+                    <button class="control-btn" id="reset-btn">
+                        <i class="fas fa-redo"></i>
+                        Reset Measurements
+                    </button>
+                    <button class="control-btn" id="export-btn">
+                        <i class="fas fa-download"></i>
+                        Export Data
+                    </button>
+                    <button class="control-btn" id="settings-btn">
+                        <i class="fas fa-cog"></i>
+                        Settings
+                    </button>
+                    <button class="control-btn" id="help-btn">
+                        <i class="fas fa-question-circle"></i>
+                        Help
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>ITMS - Indigenous Track Monitoring System</p>
+                    <p>RDSO TM/IM/448, Rev. 1: 2023 Compliant | EN 13848 Standards</p>
+                </div>
+                <div class="footer-stats">
+                    <span id="last-update">Last Update: --</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal for Settings -->
+    <div class="modal" id="settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-cog"></i> System Settings</h3>
+                <button class="close-btn" id="close-settings">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label>Update Frequency (seconds)</label>
+                    <input type="number" id="update-frequency" value="1" min="1" max="10">
+                </div>
+                <div class="setting-group">
+                    <label>Alert Sound</label>
+                    <select id="alert-sound">
+                        <option value="enabled">Enabled</option>
+                        <option value="disabled">Disabled</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>Theme</label>
+                    <select id="theme-selector">
+                        <option value="dark">Dark</option>
+                        <option value="light">Light</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-settings">Cancel</button>
+                <button class="btn-primary" id="save-settings">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Help -->
+    <div class="modal" id="help-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-question-circle"></i> Help & Documentation</h3>
+                <button class="close-btn" id="close-help">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-section">
+                    <h4>System Overview</h4>
+                    <p>The ITMS (Indigenous Track Monitoring System) provides real-time monitoring of railway track conditions, including geometry measurements, acceleration data, and compliance status.</p>
+                </div>
+                <div class="help-section">
+                    <h4>Key Metrics</h4>
+                    <ul>
+                        <li><strong>Gauge:</strong> Distance between rail heads (standard: 1676mm)</li>
+                        <li><strong>Alignment:</strong> Lateral deviation from straight track</li>
+                        <li><strong>Cross Level:</strong> Height difference between rails</li>
+                        <li><strong>Unevenness:</strong> Vertical track irregularities</li>
+                        <li><strong>Twist:</strong> Rate of change of cross level</li>
+                    </ul>
+                </div>
+                <div class="help-section">
+                    <h4>Compliance Levels</h4>
+                    <ul>
+                        <li><span class="compliant">COMPLIANT:</span> Within acceptable limits</li>
+                        <li><span class="warning">SOD:</span> Speed of Decision - requires attention</li>
+                        <li><span class="alert">MMD:</span> Maintenance Management Decision - immediate action required</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="close-help-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

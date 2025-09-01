@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITMS Hardware Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .hardware-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .sensor-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sensor-card.connected {
+            border-color: rgba(34, 197, 94, 0.3);
+            background: rgba(34, 197, 94, 0.05);
+        }
+        
+        .sensor-card.error {
+            border-color: rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.05);
+        }
+        
+        .sensor-card.connecting {
+            border-color: rgba(245, 158, 11, 0.3);
+            background: rgba(245, 158, 11, 0.05);
+        }
+        
+        .sensor-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .sensor-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+        
+        .sensor-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot.connected {
+            background: #22c55e;
+        }
+        
+        .status-dot.error {
+            background: #ef4444;
+        }
+        
+        .status-dot.connecting {
+            background: #f59e0b;
+        }
+        
+        .status-dot.disconnected {
+            background: #6b7280;
+        }
+        
+        .sensor-details {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+        
+        .detail-label {
+            color: #94a3b8;
+        }
+        
+        .detail-value {
+            color: #f8fafc;
+            font-weight: 500;
+        }
+        
+        .sensor-reading {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .reading-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 5px;
+        }
+        
+        .reading-unit {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+        
+        .reactions-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .reactions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .reaction-item {
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .reaction-icon {
+            font-size: 1.2rem;
+            color: #60a5fa;
+        }
+        
+        .reaction-text {
+            color: #f8fafc;
+            font-size: 0.9rem;
+        }
+        
+        .reaction-time {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+        
+        .connection-diagram {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .diagram-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .diagram-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .diagram-icon {
+            font-size: 2rem;
+            color: #60a5fa;
+            margin-bottom: 10px;
+        }
+        
+        .diagram-label {
+            color: #f8fafc;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .diagram-port {
+            color: #94a3b8;
+            font-size: 0.8rem;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-train"></i>
+                    <h1>ITMS Hardware Dashboard</h1>
+                </div>
+                <div class="header-info">
+                    <h2>Real-time Sensor Monitoring</h2>
+                    <p>Indigenous Track Monitoring System - Hardware Interface</p>
+                </div>
+                <div class="status-indicator">
+                    <div class="pulse-dot"></div>
+                    <span id="system-status">CONNECTING...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Connection Diagram -->
+            <section class="connection-diagram">
+                <div class="section-header">
+                    <h2><i class="fas fa-network-wired"></i> Hardware Connection Diagram</h2>
+                </div>
+                <div class="diagram-grid">
+                    <div class="diagram-item">
+                        <div class="diagram-icon"><i class="fas fa-laser-pointer"></i></div>
+                        <div class="diagram-label">Laser Sensors</div>
+                        <div class="diagram-port">COM1-COM4</div>
+                    </div>
+                    <div class="diagram-item">
+                        <div class="diagram-icon"><i class="fas fa-compass"></i></div>
+                        <div class="diagram-label">IMU Sensors</div>
+                        <div class="diagram-port">SPI0/I2C0</div>
+                    </div>
+                    <div class="diagram-item">
+                        <div class="diagram-icon"><i class="fas fa-video"></i></div>
+                        <div class="diagram-label">Camera System</div>
+                        <div class="diagram-port">USB0-USB3</div>
+                    </div>
+                    <div class="diagram-item">
+                        <div class="diagram-icon"><i class="fas fa-cogs"></i></div>
+                        <div class="diagram-label">Encoder</div>
+                        <div class="diagram-port">COM5</div>
+                    </div>
+                    <div class="diagram-item">
+                        <div class="diagram-icon"><i class="fas fa-satellite"></i></div>
+                        <div class="diagram-label">GPS</div>
+                        <div class="diagram-port">COM6</div>
+                    </div>
+                    <div class="diagram-item">
+                        <div class="diagram-icon"><i class="fas fa-scanner"></i></div>
+                        <div class="diagram-label">3D Scanners</div>
+                        <div class="diagram-port">Ethernet</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sensor Status Grid -->
+            <section>
+                <div class="section-header">
+                    <h2><i class="fas fa-microchip"></i> Sensor Status</h2>
+                </div>
+                <div class="hardware-grid" id="sensor-grid">
+                    <!-- Sensor cards will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- System Reactions -->
+            <section class="reactions-panel">
+                <div class="section-header">
+                    <h2><i class="fas fa-cogs"></i> System Reactions</h2>
+                </div>
+                <div class="reactions-list" id="reactions-list">
+                    <div class="reaction-item">
+                        <div class="reaction-icon"><i class="fas fa-info-circle"></i></div>
+                        <div class="reaction-text">System initialized and ready for sensor connections</div>
+                        <div class="reaction-time">Just now</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>ITMS Hardware Dashboard v1.0</p>
+                    <p>Real-time sensor monitoring and system reactions</p>
+                </div>
+                <div class="footer-stats">
+                    <span id="connected-sensors">0</span> sensors connected | 
+                    <span id="total-alerts">0</span> alerts | 
+                    <span id="last-update">Never</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        class HardwareDashboard {
+            constructor() {
+                this.sensors = {};
+                this.reactions = [];
+                this.alerts = [];
+                this.connectedCount = 0;
+                this.updateInterval = 1000; // 1 second
+                
+                this.init();
+            }
+            
+            init() {
+                this.initializeSensors();
+                this.setupEventListeners();
+                this.startUpdates();
+                this.updateSystemStatus();
+            }
+            
+            initializeSensors() {
+                this.sensors = {
+                    'laser_gauge_left': {
+                        name: 'Laser Gauge Left',
+                        port: 'COM1',
+                        status: 'disconnected',
+                        icon: 'fas fa-laser-pointer',
+                        value: 0,
+                        unit: 'mm',
+                        baseline: 838.0
+                    },
+                    'laser_gauge_right': {
+                        name: 'Laser Gauge Right',
+                        port: 'COM2',
+                        status: 'disconnected',
+                        icon: 'fas fa-laser-pointer',
+                        value: 0,
+                        unit: 'mm',
+                        baseline: 838.0
+                    },
+                    'laser_alignment': {
+                        name: 'Laser Alignment',
+                        port: 'COM3',
+                        status: 'disconnected',
+                        icon: 'fas fa-arrows-alt-h',
+                        value: 0,
+                        unit: 'mm',
+                        baseline: 0.0
+                    },
+                    'laser_cross_level': {
+                        name: 'Laser Cross Level',
+                        port: 'COM4',
+                        status: 'disconnected',
+                        icon: 'fas fa-arrows-alt-v',
+                        value: 0,
+                        unit: 'mm',
+                        baseline: 0.0
+                    },
+                    'imu_accelerometer': {
+                        name: 'IMU Accelerometer',
+                        port: 'SPI0',
+                        status: 'disconnected',
+                        icon: 'fas fa-compass',
+                        value: 0,
+                        unit: 'm/s²',
+                        baseline: 9.81
+                    },
+                    'encoder': {
+                        name: 'Axle Encoder',
+                        port: 'COM5',
+                        status: 'disconnected',
+                        icon: 'fas fa-cogs',
+                        value: 0,
+                        unit: 'pulses',
+                        baseline: 0
+                    },
+                    'gps': {
+                        name: 'GPS Receiver',
+                        port: 'COM6',
+                        status: 'disconnected',
+                        icon: 'fas fa-satellite',
+                        value: 0,
+                        unit: 'deg',
+                        baseline: 28.6139
+                    }
+                };
+                
+                this.renderSensorGrid();
+            }
+            
+            setupEventListeners() {
+                // Add any event listeners here
+            }
+            
+            startUpdates() {
+                this.simulateConnections();
+                setInterval(() => this.updateSensorData(), this.updateInterval);
+            }
+            
+            simulateConnections() {
+                let connectionDelay = 0;
+                
+                Object.keys(this.sensors).forEach((sensorId, index) => {
+                    setTimeout(() => {
+                        this.connectSensor(sensorId);
+                    }, connectionDelay);
+                    
+                    connectionDelay += 1000; // 1 second delay between connections
+                });
+            }
+            
+            connectSensor(sensorId) {
+                const sensor = this.sensors[sensorId];
+                
+                // Simulate connection process
+                sensor.status = 'connecting';
+                this.updateSensorCard(sensorId);
+                this.addReaction(`Connecting to ${sensor.name} on ${sensor.port}...`, 'connecting');
+                
+                setTimeout(() => {
+                    // Simulate connection success/failure
+                    if (Math.random() > 0.1) { // 90% success rate
+                        sensor.status = 'connected';
+                        this.connectedCount++;
+                        this.addReaction(`✅ ${sensor.name} connected successfully`, 'success');
+                        
+                        // Simulate calibration
+                        setTimeout(() => {
+                            this.addReaction(`🔧 ${sensor.name} calibrated`, 'calibration');
+                        }, 500);
+                        
+                    } else {
+                        sensor.status = 'error';
+                        this.addReaction(`❌ Failed to connect to ${sensor.name}`, 'error');
+                    }
+                    
+                    this.updateSensorCard(sensorId);
+                    this.updateSystemStatus();
+                }, 1500);
+            }
+            
+            updateSensorData() {
+                Object.keys(this.sensors).forEach(sensorId => {
+                    const sensor = this.sensors[sensorId];
+                    
+                    if (sensor.status === 'connected') {
+                        // Simulate sensor readings
+                        const noise = (Math.random() - 0.5) * 4; // ±2 noise
+                        sensor.value = sensor.baseline + noise;
+                        
+                        // Add some realistic variations
+                        this.simulateTrackDefects(sensorId, sensor);
+                        
+                        this.updateSensorCard(sensorId);
+                    }
+                });
+                
+                this.updateLastUpdate();
+            }
+            
+            simulateTrackDefects(sensorId, sensor) {
+                const time = Date.now() / 1000;
+                
+                // Simulate gauge defects
+                if (sensorId.includes('gauge') && time > 10 && time < 20) {
+                    sensor.value += 8; // Simulate gauge widening
+                    this.addReaction(`⚠️ Gauge deviation detected: ${sensor.value.toFixed(1)}mm`, 'warning');
+                }
+                
+                // Simulate alignment issues
+                if (sensorId.includes('alignment') && time > 15 && time < 25) {
+                    sensor.value = 10; // Simulate alignment problem
+                    this.addReaction(`🚨 Alignment alert: ${sensor.value.toFixed(1)}mm deviation`, 'critical');
+                }
+                
+                // Simulate ride quality issues
+                if (sensorId.includes('accelerometer') && time > 20 && time < 30) {
+                    sensor.value = 0.8; // High acceleration
+                    this.addReaction(`⚠️ Ride quality warning: ${sensor.value.toFixed(2)}m/s²`, 'warning');
+                }
+            }
+            
+            renderSensorGrid() {
+                const grid = document.getElementById('sensor-grid');
+                grid.innerHTML = '';
+                
+                Object.keys(this.sensors).forEach(sensorId => {
+                    const sensor = this.sensors[sensorId];
+                    const card = this.createSensorCard(sensorId, sensor);
+                    grid.appendChild(card);
+                });
+            }
+            
+            createSensorCard(sensorId, sensor) {
+                const card = document.createElement('div');
+                card.className = `sensor-card ${sensor.status}`;
+                card.id = `sensor-${sensorId}`;
+                
+                card.innerHTML = `
+                    <div class="sensor-header">
+                        <div class="sensor-name">
+                            <i class="${sensor.icon}"></i>
+                            ${sensor.name}
+                        </div>
+                        <div class="sensor-status">
+                            <div class="status-dot ${sensor.status}"></div>
+                            <span>${this.getStatusText(sensor.status)}</span>
+                        </div>
+                    </div>
+                    <div class="sensor-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Port:</span>
+                            <span class="detail-value">${sensor.port}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Baseline:</span>
+                            <span class="detail-value">${sensor.baseline} ${sensor.unit}</span>
+                        </div>
+                    </div>
+                    <div class="sensor-reading">
+                        <div class="reading-value">${sensor.value.toFixed(2)}</div>
+                        <div class="reading-unit">${sensor.unit}</div>
+                    </div>
+                `;
+                
+                return card;
+            }
+            
+            updateSensorCard(sensorId) {
+                const card = document.getElementById(`sensor-${sensorId}`);
+                if (card) {
+                    const sensor = this.sensors[sensorId];
+                    card.className = `sensor-card ${sensor.status}`;
+                    
+                    const statusElement = card.querySelector('.sensor-status span');
+                    const valueElement = card.querySelector('.reading-value');
+                    
+                    if (statusElement) {
+                        statusElement.textContent = this.getStatusText(sensor.status);
+                    }
+                    
+                    if (valueElement) {
+                        valueElement.textContent = sensor.value.toFixed(2);
+                    }
+                }
+            }
+            
+            getStatusText(status) {
+                const statusTexts = {
+                    'disconnected': '❌ Disconnected',
+                    'connecting': '🔄 Connecting...',
+                    'connected': '✅ Connected',
+                    'error': '⚠️ Error'
+                };
+                return statusTexts[status] || 'Unknown';
+            }
+            
+            addReaction(text, type = 'info') {
+                const reactionsList = document.getElementById('reactions-list');
+                const reactionItem = document.createElement('div');
+                reactionItem.className = 'reaction-item';
+                
+                const icon = this.getReactionIcon(type);
+                const time = new Date().toLocaleTimeString();
+                
+                reactionItem.innerHTML = `
+                    <div class="reaction-icon">${icon}</div>
+                    <div class="reaction-text">${text}</div>
+                    <div class="reaction-time">${time}</div>
+                `;
+                
+                reactionsList.appendChild(reactionItem);
+                
+                // Keep only last 20 reactions
+                while (reactionsList.children.length > 20) {
+                    reactionsList.removeChild(reactionsList.firstChild);
+                }
+                
+                // Scroll to bottom
+                reactionsList.scrollTop = reactionsList.scrollHeight;
+            }
+            
+            getReactionIcon(type) {
+                const icons = {
+                    'info': '<i class="fas fa-info-circle"></i>',
+                    'success': '<i class="fas fa-check-circle"></i>',
+                    'warning': '<i class="fas fa-exclamation-triangle"></i>',
+                    'error': '<i class="fas fa-times-circle"></i>',
+                    'connecting': '<i class="fas fa-spinner fa-spin"></i>',
+                    'calibration': '<i class="fas fa-cog fa-spin"></i>',
+                    'critical': '<i class="fas fa-exclamation-triangle"></i>'
+                };
+                return icons[type] || icons['info'];
+            }
+            
+            updateSystemStatus() {
+                const statusElement = document.getElementById('system-status');
+                const connectedElement = document.getElementById('connected-sensors');
+                
+                if (this.connectedCount === Object.keys(this.sensors).length) {
+                    statusElement.textContent = 'ALL SENSORS CONNECTED';
+                    statusElement.style.color = '#22c55e';
+                } else if (this.connectedCount > 0) {
+                    statusElement.textContent = 'PARTIALLY CONNECTED';
+                    statusElement.style.color = '#f59e0b';
+                } else {
+                    statusElement.textContent = 'CONNECTING...';
+                    statusElement.style.color = '#6b7280';
+                }
+                
+                connectedElement.textContent = this.connectedCount;
+            }
+            
+            updateLastUpdate() {
+                const lastUpdateElement = document.getElementById('last-update');
+                lastUpdateElement.textContent = new Date().toLocaleTimeString();
+            }
+        }
+        
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new HardwareDashboard();
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
